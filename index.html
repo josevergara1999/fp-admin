@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><script>try{document.documentElement.setAttribute("data-s",sessionStorage.getItem("fp_admin_token")?"1":"0")}catch(e){document.documentElement.setAttribute("data-s","1")}</script><meta name="build" content="b20261128g"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><script>try{document.documentElement.setAttribute("data-s",sessionStorage.getItem("fp_admin_token")?"1":"0")}catch(e){document.documentElement.setAttribute("data-s","1")}</script><meta name="build" content="b20261203a"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -143,7 +143,11 @@ const API = "https://cvytwyvaxccbcpfqezlr.supabase.co/functions/v1/fp";
 const DIR = { tarjeta: "https://club.familypets.cl/", caja: "https://caja.familypets.cl/" };
 async function api(path, body) {
   const tok = sessionStorage.getItem("fp_admin_token");
-  const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
+  let r;
+  try { r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: ac.signal }); }
+  catch (x) { clearTimeout(to); throw new Error(x && x.name === "AbortError" ? "No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo" : "Sin conexión. Revisa tu internet e intenta de nuevo"); }
+  clearTimeout(to);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { if (r.status === 401 && path !== "/api/fp/admin/login") sessionStorage.removeItem("fp_admin_token"); const e = new Error(d.error || "Error " + r.status); e.status = r.status; throw e; }
   if (d.token) sessionStorage.setItem("fp_admin_token", d.token);
@@ -154,6 +158,11 @@ S.f = { t: "", c: "", tipo: "ahora", fecha: "", hora: "18:30", dias: [] };
 const set = p => { Object.assign(S, p); pintar(); };
 const ok = t => set({ msg: { t, g: 1 } }), mal = t => set({ msg: { t } });
 
+// Resumen al día: cada 20 s, con la pantalla a la vista y sin tocar nada si no cambió.
+setInterval(async () => {
+  if (document.hidden || S.v !== "main" || S.tab !== "resumen" || !sessionStorage.getItem("fp_admin_token")) return;
+  try { const d = await api("/api/fp/admin/resumen" + q()); if (JSON.stringify(d) !== JSON.stringify(S.d)) { S.d = d; pintar(); } } catch (e) {}
+}, 20000);
 async function cargar() {
   if (!sessionStorage.getItem("fp_admin_token")) { PON.t = 0; return set({ v: "login" }); }
   try {
