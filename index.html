@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><script>try{document.documentElement.setAttribute("data-s",sessionStorage.getItem("fp_admin_token")?"1":"0")}catch(e){document.documentElement.setAttribute("data-s","1")}</script><meta name="build" content="b20261211b"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><script>try{document.documentElement.setAttribute("data-s",sessionStorage.getItem("fp_admin_token")?"1":"0")}catch(e){document.documentElement.setAttribute("data-s","1")}</script><meta name="build" content="b20261211c"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -254,7 +254,7 @@ function vistaMain(m) {
   if (S.tab === "clientes") cuerpo = `<div class="card"><div class="hd"><div><h2>Clientes</h2><div class="sub">${d.socios.length} inscritos. El código de 6 dígitos es el que el cajero puede escribir si no puede escanear.</div></div></div>
     ${d.socios.length ? `<div class="cjs">${d.socios.map(s => `<div class="cj"><div class="cjh"><span class="av">${ini(s.nombre)}</span><div class="cjn"><b>${esc(s.nombre)}</b></div></div>
       <div class="cjl"><div class="cjr"><span class="k">Código</span><span class="v" style="letter-spacing:.12em">${esc(s.codigo6)}</span></div><div class="cjr"><span class="k">Contacto</span><span class="v">${esc(s.telefono || s.email || "-")}</span></div><div class="cjr"><span class="k">Sellos</span><span class="v">${s.saldo} de ${p.meta}</span></div><div class="cjr"><span class="k">Premios</span><span class="v">${s.canjes}</span></div><div class="cjr"><span class="k">Última visita</span><span class="v">${fecha(s.ultima_visita)}</span></div></div>
-      <button class="g d" style="width:100%" onclick="socioBorrar('${s.id}')">Eliminar</button></div>`).join("")}</div><div style="margin-top:14px;text-align:right"><button class="g d" onclick="sociosBorrarTodos()">Eliminar todos los clientes</button></div>` : vacio("Aún no se inscribe ningún cliente.")}</div>`;
+      <button class="g d" style="width:100%" onclick="socioBorrar('${s.id}')">Eliminar</button></div>`).join("")}</div>` : vacio("Aún no se inscribe ningún cliente.")}</div>`;
 
   if (S.tab === "escaner") cuerpo = `<div class="card"><div class="hd"><div><h2>${ic("scan")} Escáner del mesón</h2><div class="sub">Es la pantalla que usa el cajero para dar sellos, canjear premios y marcar descuentos.</div></div></div>
       <p><a class="big" href="${esc(DIR.caja)}" target="_blank" rel="noopener">Abrir el escáner</a></p>
@@ -448,11 +448,6 @@ async function socioBorrar(id) {
   const s = (S.d && S.d.socios || []).find(x => x.id === id);
   if (!confirm("¿Eliminar a " + (s ? s.nombre : "este cliente") + "? Se borran también sus sellos y movimientos. No se puede deshacer.")) return;
   try { await api("/api/fp/admin/socios/borrar", { id }); await cargar(); set({ tab: "clientes" }); ok("Cliente eliminado"); } catch (e) { mal(e.message); }
-}
-async function sociosBorrarTodos() {
-  if (!confirm("¿Eliminar TODOS los clientes? Se borran sus sellos, premios y movimientos. No se puede deshacer.")) return;
-  if (!confirm("Última confirmación: se vacía toda la lista de clientes.")) return;
-  try { await api("/api/fp/admin/socios/borrar", { todos: true }); await cargar(); set({ tab: "clientes" }); ok("Clientes eliminados"); } catch (e) { mal(e.message); }
 }
 async function cajeroActivo(id, activo) { if (!activo && !confirm("¿Dar de baja a este cajero? Ya no podrá entrar a la caja. Puedes reactivarlo después.")) return; try { await api("/api/fp/admin/cajeros", { id, activo }); await cargar(); set({ tab: "cajeros" }); } catch (e) { mal(e.message); } }
 async function cajeroPin(id) {
